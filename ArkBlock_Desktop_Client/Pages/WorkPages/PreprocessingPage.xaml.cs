@@ -1,4 +1,4 @@
-ï»¿using ArkBlocks.Model;
+using ArkBlock.Model;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -11,7 +11,7 @@ using Windows.Storage;
 using Windows.Storage.Pickers;
 using IOPath = System.IO.Path;
 
-namespace ArkBlocks.Pages
+namespace ArkBlock.Pages
 {
     public sealed partial class PreprocessingPage : Page
     {
@@ -39,20 +39,20 @@ namespace ArkBlocks.Pages
             }
         }
 
-        #region UI ì´ë²¤íŠ¸ í•¸ë“¤ëŸ¬
+        #region UI ÀÌº¥Æ® ÇÚµé·¯
 
         private async void AddImageClass_Click(object sender, RoutedEventArgs e)
         {
             string className = ClassNameBox.Text?.Trim() ?? "";
             if (string.IsNullOrEmpty(className))
             {
-                await ShowMessageAsync("ê²½ê³ ", "í´ë˜ìŠ¤ ì´ë¦„ì„ ì…ë ¥í•˜ì„¸ìš”.");
+                await ShowMessageAsync("°æ°í", "Å¬·¡½º ÀÌ¸§À» ÀÔ·ÂÇÏ¼¼¿ä.");
                 return;
             }
 
             if (ImageClasses.Any(c => c.Name.Equals(className, StringComparison.OrdinalIgnoreCase)))
             {
-                await ShowMessageAsync("ì¤‘ë³µë¨", "ì´ë¯¸ ì¡´ì¬í•˜ëŠ” í´ë˜ìŠ¤ì…ë‹ˆë‹¤.");
+                await ShowMessageAsync("Áßº¹µÊ", "ÀÌ¹Ì Á¸ÀçÇÏ´Â Å¬·¡½ºÀÔ´Ï´Ù.");
                 return;
             }
 
@@ -75,7 +75,7 @@ namespace ArkBlocks.Pages
             }
             catch (Exception ex)
             {
-                await ShowMessageAsync("ì˜¤ë¥˜", $"ì´ë¯¸ì§€ ë¶ˆëŸ¬ì˜¤ê¸° ì‹¤íŒ¨: {ex.Message}");
+                await ShowMessageAsync("¿À·ù", $"ÀÌ¹ÌÁö ºÒ·¯¿À±â ½ÇÆĞ: {ex.Message}");
             }
         }
 
@@ -92,13 +92,13 @@ namespace ArkBlocks.Pages
             string datasetName = DatasetNameTextBox.Text?.Trim() ?? "";
             if (string.IsNullOrEmpty(datasetName))
             {
-                await ShowMessageAsync("ê²½ê³ ", "ë°ì´í„°ì…‹ ì´ë¦„ì„ ì…ë ¥í•˜ì„¸ìš”.");
+                await ShowMessageAsync("°æ°í", "µ¥ÀÌÅÍ¼Â ÀÌ¸§À» ÀÔ·ÂÇÏ¼¼¿ä.");
                 return;
             }
 
             if (ImageClasses.Count == 0)
             {
-                await ShowMessageAsync("ê²½ê³ ", "ì €ì¥í•  í´ë˜ìŠ¤ê°€ ì—†ìŠµë‹ˆë‹¤.");
+                await ShowMessageAsync("°æ°í", "ÀúÀåÇÒ Å¬·¡½º°¡ ¾ø½À´Ï´Ù.");
                 return;
             }
 
@@ -160,20 +160,20 @@ namespace ArkBlocks.Pages
                     await SaveCustomDatasetsAsync();
                 }
 
-                await ShowMessageAsync("ì„±ê³µ", $"ë°ì´í„°ì…‹ '{datasetName}' ì €ì¥ ì™„ë£Œ!\n{datasetFolder}");
+                await ShowMessageAsync("¼º°ø", $"µ¥ÀÌÅÍ¼Â '{datasetName}' ÀúÀå ¿Ï·á!\n{datasetFolder}");
 
                 ImageClasses.Clear();
                 DatasetNameTextBox.Text = "";
             }
             catch (Exception ex)
             {
-                await ShowMessageAsync("ì˜¤ë¥˜", $"ì €ì¥ ì¤‘ ì˜¤ë¥˜ ë°œìƒ: {ex.Message}");
+                await ShowMessageAsync("¿À·ù", $"ÀúÀå Áß ¿À·ù ¹ß»ı: {ex.Message}");
             }
         }
 
         #endregion
 
-        #region í—¬í¼ ë©”ì„œë“œ
+        #region ÇïÆÛ ¸Ş¼­µå
 
         private async Task ShowMessageAsync(string title, string content)
         {
@@ -181,7 +181,7 @@ namespace ArkBlocks.Pages
             {
                 Title = title,
                 Content = content,
-                CloseButtonText = "í™•ì¸",
+                CloseButtonText = "È®ÀÎ",
                 XamlRoot = this.Content.XamlRoot
             };
             await dlg.ShowAsync();

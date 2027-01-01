@@ -7,9 +7,9 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 
-namespace ArkBlocks.Control
+namespace ArkBlock.Control
 {
-    public record TrainingProgress(string? Message, double Progress, string? Error);
+    public record TrainingUpdate(string? Message, double Progress, double? Loss, string? Error);
 
     /// <summary>server/server.py에 모델 JSON을 보내고 학습 진행 상황을 받는다.</summary>
     public static class TrainingClient
@@ -18,7 +18,7 @@ namespace ArkBlocks.Control
         private static readonly JsonSerializerOptions WebJson = new(JsonSerializerDefaults.Web);
         private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
 
-        public static async IAsyncEnumerable<TrainingProgress> TrainAsync(
+        public static async IAsyncEnumerable<TrainingUpdate> TrainAsync(
             string json, [EnumeratorCancellation] CancellationToken cancellationToken)
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, TrainUrl)
@@ -31,7 +31,7 @@ namespace ArkBlocks.Control
             double progress = 0;
             while (await reader.ReadLineAsync(cancellationToken) is string line)
             {
-                var update = JsonSerializer.Deserialize<TrainingProgress>(line, WebJson)!;
+                var update = JsonSerializer.Deserialize<TrainingUpdate>(line, WebJson)!;
                 if (update.Error != null) throw new InvalidOperationException(update.Error);
                 progress = update.Progress;
                 yield return update;

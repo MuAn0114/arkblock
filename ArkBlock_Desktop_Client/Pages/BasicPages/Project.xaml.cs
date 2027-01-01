@@ -1,8 +1,8 @@
-Ôªøusing ArkBlocks.Model;
+using ArkBlock.Model;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
-namespace ArkBlocks.View
+namespace ArkBlock.View
 {
     public sealed partial class Project : Window
     {
@@ -13,7 +13,7 @@ namespace ArkBlocks.View
             this.InitializeComponent();
             _currentUser = user;
 
-            // Ï¥àÍ∏∞ ÌéòÏù¥ÏßÄÎ°ú ProjectPage Ïó¥Í∏∞
+            // √ ±‚ ∆‰¿Ã¡ˆ∑Œ ProjectPage ø≠±‚
             ContentFrame.Navigate(typeof(Pages.ProjectPage), _currentUser);
         }
 

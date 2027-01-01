@@ -1,6 +1,7 @@
 """ArkBlocks 학습 서버: 블록 모델 JSON을 받아 Keras로 학습하고 진행 상황을 한 줄씩 보낸다."""
 import ast
 import json
+import math
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -19,12 +20,12 @@ class ModelError(Exception):
 
 
 def number(options, key, default):
-    """"3"이나 "(3, 3)" 같은 입력을 숫자로 바꾼다. 비어 있으면 화면의 예시 값을 쓴다."""
+    """"3", "3*3", "(3, 3)" 같은 입력을 숫자로 바꾼다. 비어 있으면 화면의 예시 값을 쓴다."""
     text = str(options.get(key) or "").strip()
     if not text:
         return default
     try:
-        value = ast.literal_eval(text)
+        value = ast.literal_eval(text.replace("*", ","))
     except (ValueError, SyntaxError):
         value = None
     parts = value if isinstance(value, tuple) else (value,)
@@ -187,8 +188,8 @@ class Reporter(keras.callbacks.Callback):
         super().__init__()
         self.send, self.epochs, self.lines, self.epoch = send, epochs, lines, 0
 
-    def report(self, progress):
-        self.send({"message": "\n".join(self.lines), "progress": progress})
+    def report(self, progress, loss=None):
+        self.send({"message": "\n".join(self.lines), "progress": progress, "loss": loss})
 
     def on_epoch_begin(self, epoch, logs=None):
         self.epoch = epoch
@@ -198,9 +199,11 @@ class Reporter(keras.callbacks.Callback):
             self.report((self.epoch + batch / self.params["steps"]) / self.epochs * 0.99)
 
     def on_epoch_end(self, epoch, logs=None):
+        if not math.isfinite(logs["loss"]):
+            raise ModelError("손실값이 너무 커져 학습을 멈췄습니다. 활성화 함수와 블록 순서를 확인해 보세요.")
         self.lines.append(f"{epoch + 1}/{self.epochs}회 학습: 정확도 {logs['accuracy']:.1%}, "
                           f"처음 보는 데이터 정확도 {logs['val_accuracy']:.1%}")
-        self.report((epoch + 1) / self.epochs * 0.99)
+        self.report((epoch + 1) / self.epochs * 0.99, float(logs["loss"]))
 
 
 def prepare(body):
@@ -270,6 +273,8 @@ class Handler(BaseHTTPRequestHandler):
                       validation_data=(x_test, y_test), callbacks=[Reporter(self.send_line, epochs, lines)])
         except ConnectionError:
             raise
+        except ModelError as err:
+            return self.send_line({"error": str(err)})
         except Exception as err:
             self.log_error("학습 실패: %r", err)
             return self.send_line({"error": "학습 중 오류가 발생했습니다. 서버 창의 오류를 확인하세요."})

@@ -56,6 +56,10 @@ class ModelTest(unittest.TestCase):
         conv = model.layers[1]
         self.assertEqual((conv.filters, conv.kernel_size, conv.padding, conv.activation.__name__), (8, (5, 5), "same", "relu"))
 
+    def test_kernel_size_written_with_star(self):
+        model, _ = self.build("conv2D", options={"conv2D": {"kernelsize": "3*3"}})
+        self.assertEqual(model.layers[1].kernel_size, (3, 3))
+
     def test_output_layer_is_added_only_when_missing(self):
         self.assertTrue(self.build("flatten", "dense")[1])
         self.assertFalse(self.build("flatten", "dense", options={"dense": {"units": "10", "activation": "softmax"}})[1])
@@ -106,8 +110,14 @@ class HttpTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(lines[-1]["progress"], 1)
         self.assertIn("2/2회", lines[-1]["message"])
+        self.assertEqual(len([line for line in lines if line.get("loss") is not None]), 2)
         progress = [line["progress"] for line in lines]
         self.assertEqual(progress, sorted(progress))
+
+    def test_diverged_loss_is_reported(self):
+        x, y = np.full((64, 28, 28, 1), np.nan, "float32"), np.zeros(64, int)
+        with mock.patch.object(server, "load_data", lambda name: ((x, y), (x, y))):
+            self.assertIn("손실값", self.post(chain("flatten"))[1][-1]["error"])
 
     def test_bad_requests_are_rejected(self):
         self.assertEqual(self.post(chain("lstm"))[0], 400)
