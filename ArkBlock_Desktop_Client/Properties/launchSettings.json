@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "ArkBlocks (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "ArkBlocks (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
