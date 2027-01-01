@@ -3,3 +3,5 @@ bin/
 obj/
 *.user
 AppPackages/
+__pycache__/
+.venv/

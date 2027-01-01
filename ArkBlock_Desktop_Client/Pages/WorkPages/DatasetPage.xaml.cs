@@ -14,8 +14,10 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Numerics;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading;
 using System.Threading.Tasks;
 using Windows.Foundation;
 using Windows.Graphics.Imaging;
@@ -915,8 +917,7 @@ namespace ArkBlocks.Pages
 
             var jsonDialog = new ContentDialog
             {
-                // 학습 서버가 없어 학습 요청에 쓰일 JSON까지만 보여준다
-                Title = "모델 JSON 확인 (학습 서버 미연결)",
+                Title = "모델 JSON 확인",
                 Content = new ScrollViewer
                 {
                     Content = new TextBlock
@@ -930,11 +931,56 @@ namespace ArkBlocks.Pages
                     Height = 400,
                     Width = 600
                 },
+                PrimaryButtonText = "이대로 학습 시작",
+                CloseButtonText = "취소",
+                XamlRoot = this.Content.XamlRoot
+            };
+
+            if (await jsonDialog.ShowAsync() == ContentDialogResult.Primary)
+                await ShowTrainingAsync(json);
+        }
+
+        private async Task ShowTrainingAsync(string json)
+        {
+            var status = new TextBlock { Text = "학습을 준비하고 있습니다. 처음에는 데이터셋을 내려받느라 오래 걸릴 수 있습니다.", TextWrapping = TextWrapping.Wrap };
+            var progressBar = new ProgressBar { Maximum = 1 };
+            var dialog = new ContentDialog
+            {
+                Title = "모델 학습",
+                Content = new StackPanel
+                {
+                    Spacing = 12,
+                    Width = 450,
+                    Children = { progressBar, new ScrollViewer { Content = status, MaxHeight = 350 } }
+                },
                 CloseButtonText = "닫기",
                 XamlRoot = this.Content.XamlRoot
             };
 
-            await jsonDialog.ShowAsync();
+            // 창을 닫으면 연결이 끊기고 서버도 학습을 멈춘다
+            using var cancellation = new CancellationTokenSource();
+            dialog.Closed += (_, _) => cancellation.Cancel();
+            var closed = dialog.ShowAsync();
+
+            try
+            {
+                await foreach (var update in Control.TrainingClient.TrainAsync(json, cancellation.Token))
+                {
+                    status.Text = update.Message;
+                    progressBar.Value = update.Progress;
+                }
+            }
+            catch (OperationCanceledException) { }
+            catch (HttpRequestException)
+            {
+                status.Text = "학습 서버에 연결할 수 없습니다. server 폴더의 server.py를 먼저 실행해 주세요.";
+            }
+            catch (Exception ex)
+            {
+                status.Text = ex.Message;
+            }
+
+            await closed;
         }
 
         private void CloseInfo_Click(object sender, RoutedEventArgs e) =>

@@ -8,34 +8,57 @@ flowchart LR
   A[MNIST] --> B[Conv2D] --> C[MaxPooling2D] --> D[Flatten] --> E[Dense]
 ```
 
-대학교 3학년 2학기에 진행한 프로젝트의 클라이언트입니다.
+대학교 3학년 2학기에 진행한 프로젝트입니다.
 
-> 학습을 담당하던 서버 코드는 유실되어 이 저장소에 없습니다.
-> 모델을 설계하고 JSON으로 확인하는 단계까지 동작합니다.
+> 당시의 서버 코드는 유실되었습니다. `server` 폴더는 2027년 1월에 새로 만든 학습 서버입니다.
 
 ## 주요 기능
 
 - **블록 편집기**: 데이터셋과 레이어 블록을 캔버스에 놓고, 포트를 끌어 연결
 - **레이어 옵션**: 블록마다 하이퍼파라미터 입력
 - **모델 JSON 변환**: 블록의 연결 관계와 옵션을 Keras 형식을 목표로 한 모델 설정 JSON으로 변환
+- **모델 학습**: 설계한 모델을 실제로 학습시키고, 회차마다 정확도를 표시
 - **이미지 데이터셋 만들기**: 클래스별로 이미지 폴더를 불러와 데이터셋으로 저장
 - **프로젝트 관리**: 캔버스 자동 저장과 복원, 미리보기 이미지, 같은 PC의 사용자 간 프로젝트 공유
 
 ## 기술 스택
 
-C#, .NET 8, WinUI 3 (Windows App SDK), CommunityToolkit.Mvvm, Win2D, Lottie
+- **앱**: C#, .NET 8, WinUI 3 (Windows App SDK), CommunityToolkit.Mvvm, Win2D, Lottie
+- **학습 서버**: Python, Keras (TensorFlow)
 
 ## 구조
 
+```mermaid
+flowchart LR
+  A[블록 편집기] -->|모델 JSON| B[학습 서버]
+  B --> C[Keras 모델 생성·학습]
+  C -->|진행률과 정확도| A
+```
+
 | 경로 | 역할 |
 |---|---|
+| `server` | 모델 JSON을 Keras 모델로 바꿔 학습 |
 | `Pages` | 로그인, 프로젝트, 모델 설계, 데이터셋, 공유 화면 |
 | `Node` | 캔버스에 놓는 블록 컨트롤 |
-| `Control` | 블록 연결을 모델 JSON으로 변환 |
+| `Control` | 블록 연결을 모델 JSON으로 변환, 학습 서버와 통신 |
 | `Datas` | 데이터 모델과 로컬 JSON 저장 |
 | `ViewModel` | 로그인·회원가입 상태 관리 |
 
-## 빌드
+## 학습 서버 실행
+
+Python 3.10 이상이 필요합니다. 앱과 같은 PC에서 실행한 뒤 앱의 "학습하기" 버튼을 누릅니다.
+
+```
+cd server
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python server.py
+```
+
+서버 테스트는 `server` 폴더에서 `python -m unittest`로 실행합니다.
+
+## 앱 빌드
 
 Windows와 .NET SDK 8 이상이 필요합니다. Visual Studio에서 `ArkBlock_Desktop_Client.sln`을 열거나 아래 명령을 실행합니다.
 
@@ -45,5 +68,7 @@ dotnet build ArkBlock_Desktop_Client/ArkBlock_Desktop_Client.csproj -p:Platform=
 
 ## 제한 사항
 
-- 모델 학습과 코드 변환은 동작하지 않습니다.
+- 기본 데이터셋(MNIST, Fashion MNIST, CIFAR10, CIFAR100)만 학습할 수 있습니다. 직접 만든 데이터셋은 아직 지원하지 않습니다.
+- 블록은 갈라지지 않는 한 줄 구조만 학습할 수 있습니다.
+- 코드 변환은 동작하지 않습니다.
 - 계정은 PC 안에 암호화 없이 저장되는 시연용입니다. 실제로 쓰는 비밀번호를 입력하지 마세요.

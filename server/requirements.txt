@@ -1,0 +1,3 @@
+tensorflow>=2.16
+# TensorFlow 2.22가 NumPy 2.6에서 실행되지 않는다
+numpy<2.6
