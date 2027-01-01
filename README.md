@@ -1,6 +1,13 @@
 # ArkBlocks
 
-블록을 연결해 딥러닝 모델을 설계하는 Windows 데스크톱 앱입니다.
+AI를 처음 배우는 사람을 위한 블록 코딩 방식의 딥러닝 학습 도구입니다.
+코드 대신 데이터셋과 레이어 블록을 연결하면서, 데이터가 어떤 단계를 거쳐 모델을 학습시키는지 눈으로 보고 익히도록 만든 Windows 데스크톱 앱입니다.
+
+```mermaid
+flowchart LR
+  A[MNIST] --> B[Conv2D] --> C[MaxPooling2D] --> D[Flatten] --> E[Dense]
+```
+
 대학교 3학년 2학기에 진행한 프로젝트의 클라이언트입니다.
 
 > 학습을 담당하던 서버 코드는 유실되어 이 저장소에 없습니다.
@@ -39,5 +46,4 @@ dotnet build ArkBlock_Desktop_Client/ArkBlock_Desktop_Client.csproj -p:Platform=
 ## 제한 사항
 
 - 모델 학습과 코드 변환은 동작하지 않습니다.
-- JSON 변환은 일부 레이어만 정확히 지원합니다.
 - 계정은 PC 안에 암호화 없이 저장되는 시연용입니다. 실제로 쓰는 비밀번호를 입력하지 마세요.

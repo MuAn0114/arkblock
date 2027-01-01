@@ -82,7 +82,7 @@ namespace ArkBlocks.Control
                     if (IsDatasetNode(node))
                     {
                         // InputConfig 생성
-                        if (!Enum.TryParse<InputType>(node.Title, true, out var inputType))
+                        if (!Enum.TryParse<InputType>(node.Title.Replace(" ", ""), true, out var inputType))
                             inputType = InputType.Custom;
 
                         config.modelconfig.inputs.Add(new InputConfig
